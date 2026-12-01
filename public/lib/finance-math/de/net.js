@@ -6,12 +6,18 @@ import { round2 } from "../../../js/domain/dates.js";
 import { BigDecimal } from "./bigdecimal.js";
 import { deYearParams, isOst, isSaxony } from "./statutory.js";
 import { deSozialversicherung } from "./sozialversicherung.js";
-import { Lohnsteuer2023 } from "./lohnsteuer2023.js";
-import { Lohnsteuer2024 } from "./lohnsteuer2024.js";
-import { Lohnsteuer2025 } from "./lohnsteuer2025.js";
-import { Lohnsteuer2026 } from "./lohnsteuer2026.js";
+// The engines, their basis notes and their year list all come from the generated barrel, so a
+// new tax year is a new XML in scripts/pap/ plus `npm run gen-de-pap` — nothing to edit here.
+import { PAP, PAP_BASIS, DE_PAP_YEARS } from "./pap-index.js";
 
-const PAP = { 2023: Lohnsteuer2023, 2024: Lohnsteuer2024, 2025: Lohnsteuer2025, 2026: Lohnsteuer2026 };
+// DE_PAP_YEARS is deliberately separate from statutory.js's DE_YEARS: the two lists cover the
+// same years today, but they are fixed at different times and by different bodies. A year's
+// Rechengrößen and average Zusatzbeitrag are settled in the autumn before it starts, while the
+// BMF publishes the Programmablaufplan XML for only the two most recent years and its
+// next-year plan spends months as a non-binding draft. So a year can legitimately have
+// statutory figures and no PAP for a while, and when it does, this has to say which half is
+// missing rather than call `undefined` as a constructor.
+export { DE_PAP_YEARS };
 
 const eur = (cents) => round2(cents.divide(new BigDecimal(100)).doubleValue());
 
@@ -22,6 +28,13 @@ export function deNetSalary({
 } = {}) {
   const p = deYearParams(+year);
   const Pap = PAP[+year];
+  if (!Pap) {
+    throw new Error(
+      `German net salary: statutory data for ${+year} is present but its Lohnsteuer ` +
+      `Programmablaufplan is not. Tax years with an exact PAP engine: ${DE_PAP_YEARS.join(", ")}. ` +
+      `Use the de-gross-to-net tool and pass that year's Lohnsteuer, Soli and social rates yourself.`,
+    );
+  }
   const g = +grossAnnual || 0;
   const stkl = Math.min(6, Math.max(1, Math.round(+taxClass || 1)));
   const ost = isOst(bundesland), saxony = isSaxony(bundesland);
@@ -75,11 +88,7 @@ export function deNetSalary({
       bundesland: bundesland || null, ost, saxony,
       kvZusatzPct: privateHealth ? null : kvz,
       privateHealth: !!privateHealth,
-      basis: +year === 2023
-        ? "PAP Lohnsteuer 2023 (ab Juli) — Pflege rates of 2023-07-01 applied to the whole year"
-        : +year === 2024
-          ? "PAP Lohnsteuer Dezember 2024 — the retroactive 2024 tariff (Grundfreibetrag 11784)"
-          : `PAP Lohnsteuer ${+year}`,
+      basis: PAP_BASIS[+year],
     },
   };
 }

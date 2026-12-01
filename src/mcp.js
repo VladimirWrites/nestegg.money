@@ -2,7 +2,7 @@
 // sessions, no storage. Each calculator is one tool; logic lives in lib/finance-math.js via
 // the shared registry, so nothing is duplicated. A POST carries one JSON-RPC message (or a
 // batch) and gets a single JSON response; notifications get a 202 with no body.
-import { CALCULATORS, CORS, CALC_VERSION, TOOL_TITLES } from "./calculators.js";
+import { CALCULATORS, CORS, CALC_VERSION, TOOL_TITLES, DE_PAP_SPAN } from "./calculators.js";
 import { validateArgs } from "./validate.js";
 import { RESOURCES, PROMPTS } from "./resources.js";
 
@@ -41,7 +41,7 @@ function handle(msg) {
         protocolVersion: (params && params.protocolVersion) || DEFAULT_PROTOCOL,
         capabilities: { tools: {}, resources: {}, prompts: {} },
         serverInfo: { name: "nestegg-calculators", version: "1.0.0", calcVersion: CALC_VERSION },
-        instructions: `${Object.keys(CALCULATORS).length} deterministic personal-finance calculators spanning loans & mortgages, time value of money, investing & risk, bonds, options, retirement (FIRE), real estate, business, tax, and everyday money. Each tool is a pure function of its inputs: no user data, no live prices, no FX lookups — pass rates and statutory figures in. Exception: de-net-salary carries the official German statutory data for tax years 2023-2026 (BMF Programmablaufplan, exact to the euro). Returns numbers and schedules, never financial advice.`,
+        instructions: `${Object.keys(CALCULATORS).length} deterministic personal-finance calculators spanning loans & mortgages, time value of money, investing & risk, bonds, options, retirement (FIRE), real estate, business, tax, and everyday money. Each tool is a pure function of its inputs: no user data, no live prices, no FX lookups — pass rates and statutory figures in. Exception: de-net-salary carries the official German statutory data for tax years ${DE_PAP_SPAN} (BMF Programmablaufplan, exact to the euro). Returns numbers and schedules, never financial advice.`,
       });
     case "ping":
       return rpc(id, {});

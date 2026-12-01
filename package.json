@@ -1,6 +1,6 @@
 {
   "name": "nestegg-money",
-  "version": "1.3.27",
+  "version": "1.3.28",
   "description": "A private, zero-knowledge net worth & salary tracker. Encrypted in the browser; no email, no password.",
   "license": "Apache-2.0",
   "author": "Vladimir Jovanovic",
@@ -16,6 +16,8 @@
     "sync-version": "node scripts/sync-version.mjs",
     "version": "node scripts/sync-version.mjs && git add public/sw.js",
     "gen-i18n": "node scripts/gen-i18n-pages.mjs",
-    "gen-shots": "node scripts/gen-screenshots.mjs"
+    "gen-shots": "node scripts/gen-screenshots.mjs",
+    "gen-de-pap": "node scripts/gen-de-lohnsteuer.mjs",
+    "add-de-year": "node scripts/add-de-tax-year.mjs"
   }
 }

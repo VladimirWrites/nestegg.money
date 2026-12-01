@@ -1,6 +1,6 @@
 # nestegg calculators
 
-Deterministic, pure finance calculators (version 1.5.2). Every function depends only on
+Deterministic, pure finance calculators (version 1.5.3). Every function depends only on
 its inputs: none read user data, fetch live prices, or look up exchange rates or tax tables. Where
 current statutory figures are needed (e.g. German payroll), they are passed in as arguments. Money
 is rounded half-up to two decimals (the app's `round2`); rates are in percent unless noted; dates
