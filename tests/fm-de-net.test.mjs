@@ -3,14 +3,33 @@
 // engines themselves are golden-tested against the BMF Prüftabellen in fm-de-lohnsteuer.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deNetSalary } from "../public/lib/finance-math/de/net.js";
+import { deNetSalary, DE_PAP_YEARS } from "../public/lib/finance-math/de/net.js";
 import { DE_YEARS } from "../public/lib/finance-math/de/statutory.js";
 
-test("unsupported years throw a helpful error", () => {
+test("unsupported years throw a helpful error naming every supported one", () => {
+  const listed = DE_YEARS.join(", ");
   for (const y of [1999, 2019, 2022]) {
-    assert.throws(() => deNetSalary({ year: y, grossAnnual: 50000 }), /no statutory data for.*2023, 2024, 2025, 2026/s);
+    assert.throws(() => deNetSalary({ year: y, grossAnnual: 50000 }),
+      new RegExp(`no statutory data for.*${listed}`, "s"));
   }
-  assert.deepEqual(DE_YEARS, [2023, 2024, 2025, 2026]);
+  // Contiguous and ascending: a gap would make every "2023-<last>" range in the docs a lie.
+  assert.ok(DE_YEARS.length > 0);
+  assert.deepEqual(DE_YEARS, [...DE_YEARS].sort((a, b) => a - b));
+  assert.equal(DE_YEARS.at(-1) - DE_YEARS[0], DE_YEARS.length - 1, "DE_YEARS has a gap");
+  assert.equal(DE_YEARS[0], 2023, "2023 is the first year the PAP engines cover");
+});
+
+// The two year lists are fixed by different bodies at different times (see net.js), so they can
+// drift apart. Every PAP year needs statutory figures to run at all; a statutory year without a
+// PAP is allowed, but only with the explicit error — never a TypeError from `new undefined()`.
+test("every PAP year has statutory data, and a statutory-only year errors cleanly", () => {
+  for (const y of DE_PAP_YEARS) assert.ok(DE_YEARS.includes(y), `PAP ${y} has no statutory data`);
+  assert.deepEqual(DE_PAP_YEARS, DE_YEARS, "if this fails on purpose, the next assertion is the contract");
+
+  const statutoryOnly = DE_YEARS.filter((y) => !DE_PAP_YEARS.includes(y));
+  for (const y of statutoryOnly) {
+    assert.throws(() => deNetSalary({ year: y, grossAnnual: 50000 }), /Programmablaufplan is not/);
+  }
 });
 
 test("2026 Steuerklasse I, 60k: full breakdown", () => {

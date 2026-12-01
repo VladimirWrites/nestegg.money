@@ -7,6 +7,7 @@ import { deAbgeltungsteuer } from "../public/lib/finance-math/de/abgeltungsteuer
 import { deKindergeld } from "../public/lib/finance-math/de/kindergeld.js";
 import { deMidijob } from "../public/lib/finance-math/de/midijob.js";
 import { deRentenpunkte } from "../public/lib/finance-math/de/rentenpunkte.js";
+import { DE_YEARS } from "../public/lib/finance-math/de/statutory.js";
 
 test("Abgeltungsteuer: 25% above the Sparerpauschbetrag, Soli always on top", () => {
   const r = deAbgeltungsteuer({ year: 2026, capitalIncome: 11000 });
@@ -35,7 +36,7 @@ test("Abgeltungsteuer: below the allowance nothing is due; unsupported year thro
   const r = deAbgeltungsteuer({ year: 2024, capitalIncome: 900 });
   assert.equal(r.taxable, 0);
   assert.equal(r.totalTax, 0);
-  assert.throws(() => deAbgeltungsteuer({ year: 2022, capitalIncome: 5000 }), /2023, 2024, 2025, 2026/);
+  assert.throws(() => deAbgeltungsteuer({ year: 2022, capitalIncome: 5000 }), new RegExp(DE_YEARS.join(", ")));
 });
 
 test("Kindergeld: per-year flat amounts (250 / 250 / 255 / 259)", () => {

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
+import { DE_YEARS } from "../public/lib/finance-math/de/statutory.js";
 
 const mcp = (msg) => worker.fetch(new Request("https://x/mcp", {
   method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(msg),
@@ -71,7 +72,7 @@ test("tools/call de-net-salary: exact 2026 value and a clear error for unsupport
 
   j = await (await mcp({ jsonrpc: "2.0", id: 31, method: "tools/call", params: { name: "de-net-salary", arguments: { year: 2010, grossAnnual: 60000 } } })).json();
   assert.equal(j.result.isError, true);
-  assert.ok(j.result.content[0].text.includes("2023, 2024, 2025, 2026"));
+  assert.ok(j.result.content[0].text.includes(DE_YEARS.join(", ")));
 });
 
 test("tools/call returns the Phase-1 vectors (text + structuredContent)", async () => {

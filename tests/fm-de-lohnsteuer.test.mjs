@@ -10,15 +10,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BigDecimal } from "../public/lib/finance-math/de/bigdecimal.js";
-import { Lohnsteuer2023 } from "../public/lib/finance-math/de/lohnsteuer2023.js";
-import { Lohnsteuer2024 } from "../public/lib/finance-math/de/lohnsteuer2024.js";
-import { Lohnsteuer2025 } from "../public/lib/finance-math/de/lohnsteuer2025.js";
-import { Lohnsteuer2026 } from "../public/lib/finance-math/de/lohnsteuer2026.js";
-
-const PAP = { 2023: Lohnsteuer2023, 2024: Lohnsteuer2024, 2025: Lohnsteuer2025, 2026: Lohnsteuer2026 };
+import { PAP, DE_PAP_YEARS } from "../public/lib/finance-math/de/pap-index.js";
 
 // Jahreslohnsteuer in EUR per gross, for Steuerklassen I..VI.
-const ALLGEMEIN = {
+export const ALLGEMEIN = {
   2023: { kvz: "1.6", rows: {
     5000: [0, 0, 0, 0, 373, 550], 7500: [0, 0, 0, 0, 649, 826], 10000: [0, 0, 0, 0, 924, 1101],
     12500: [0, 0, 0, 0, 1199, 1377], 15000: [0, 0, 0, 0, 1475, 1652], 17500: [283, 0, 0, 283, 1839, 2371],
@@ -85,7 +80,7 @@ const ALLGEMEIN = {
 // "Besondere" table spot rows: not insured in any branch (civil-servant case), private health.
 // 2026's table is computed with a monthly private premium (PKPV, in cents): 50000 in Steuerklasse
 // III, 0 in VI, 30000 otherwise (per its footnote); earlier years use PKPV = 0.
-const BESONDERE = {
+export const BESONDERE = {
   2023: { krv: 2, pkpv: () => 0, rows: {
     30000: [3789, 2625, 622, 3789, 7552, 8046], 60000: [13966, 12309, 8164, 13966, 20070, 20602], 90000: [26497, 24708, 17594, 26497, 32670, 33202],
   } },
@@ -132,3 +127,15 @@ for (const [year, { krv, pkpv, rows }] of Object.entries(BESONDERE)) {
     }
   });
 }
+
+// An engine with no golden table is an unverified engine. The whole claim of this module is
+// "exact to the euro, checked against the published tables", so a newly generated year must
+// not be able to reach callers before its Prüftabelle rows are entered here.
+test("every generated PAP year is covered by both official Prüftabellen", () => {
+  for (const year of DE_PAP_YEARS) {
+    assert.ok(ALLGEMEIN[year], `no Allgemeine Prüftabelle rows for ${year} — add them from that year's PAP Anlage 1`);
+    assert.ok(BESONDERE[year], `no Besondere Prüftabelle rows for ${year} — add them from that year's PAP Anlage 1`);
+  }
+  // and nothing claims to verify a year that has no engine
+  for (const year of Object.keys(ALLGEMEIN)) assert.ok(PAP[year], `golden rows for ${year} but no engine`);
+});
