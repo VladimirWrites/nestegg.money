@@ -8,7 +8,7 @@
 // from the statutory table — it is fixed at the START of the year, so e.g. 2023's official
 // 0.6922 reflects the January care rate, not the table's post-July one.
 import { round2 } from "../../../js/domain/dates.js";
-import { deYearParams, isSaxony } from "./statutory.js";
+import { deYearParams, isSaxony, requireFigure } from "./statutory.js";
 import { pvEmployeePct } from "./sozialversicherung.js";
 
 export function deMidijob({ year, monthlyPay, children = 0, childrenUnder25 = null, age = null, bundesland = null, kvZusatzPct = null } = {}) {
@@ -23,7 +23,9 @@ export function deMidijob({ year, monthlyPay, children = 0, childrenUnder25 = nu
   if (zone !== "midijob") return base;
 
   const kvZusatz = kvZusatzPct == null ? p.kvAvgZusatzPct : +kvZusatzPct;
-  const F = p.midijobFaktorF;
+  // Classifying the pay only needs the thresholds, which are known early; the reduced
+  // contribution bases need Faktor F, which the BMAS announces separately.
+  const F = requireFigure(p, +year, "midijobFaktorF", "Midijob");
   const slope = U / (U - G) - (G / (U - G)) * F;
   const totalBase = round2(F * G + slope * (pay - G));
   const employeeBase = round2((U / (U - G)) * (pay - G));

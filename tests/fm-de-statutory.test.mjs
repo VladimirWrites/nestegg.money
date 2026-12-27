@@ -103,3 +103,30 @@ test("Rentenpunkte: Rentenwert halves, the 2023 East split, and the pension proj
   const west23 = deRentenpunkte({ year: 2023, grossAnnual: 40000 });
   assert.equal(west23.rentenwert.janToJun, 36.02);
 });
+
+// 2027 has its ceilings and rates but not Kindergeld, Faktor F or the July Rentenwert. A tool
+// that needs one of those must refuse by name rather than quietly reuse 2026's number — the
+// Faktor F case is the sharp one, since its formula changes for 2027 as well as its value.
+test("2027: tools whose figure is unpublished refuse, the rest still work", () => {
+  assert.throws(() => deKindergeld({ year: 2027, children: 2 }), /no published kindergeldMonthly/);
+  assert.throws(() => deMidijob({ year: 2027, monthlyPay: 1000 }), /no published midijobFaktorF/);
+  assert.throws(() => deRentenpunkte({ year: 2027, grossAnnual: 50000, totalPoints: 40 }),
+    /no published rentenwertFromJul/);
+
+  // Outside the band, classification needs only the thresholds, which are law for 2027
+  // (Übergangsbereich 633.01–2000), so those answers still come back.
+  assert.equal(deMidijob({ year: 2027, monthlyPay: 633 }).zone, "minijob");
+  assert.equal(deMidijob({ year: 2027, monthlyPay: 2000.01 }).zone, "regular");
+  // Inside it, every number returned is built from Faktor F, so there is nothing to serve.
+  assert.throws(() => deMidijob({ year: 2027, monthlyPay: 633.01 }), /no published midijobFaktorF/);
+
+  // Points need only the Durchschnittsentgelt and the ceiling; one year at the average is 1.0.
+  const rp = deRentenpunkte({ year: 2027, grossAnnual: 53452 });
+  assert.equal(rp.points, 1);
+  assert.equal(rp.durchschnittsentgelt, 53452);
+  assert.equal(rp.rentenwert.fromJuly, null);
+  assert.equal(rp.monthlyPensionPerPoint, null);
+
+  // The Sparerpauschbetrag is unchanged, so capital-income tax works for 2027.
+  assert.equal(deAbgeltungsteuer({ year: 2027, capitalIncome: 11000 }).allowance, 1000);
+});

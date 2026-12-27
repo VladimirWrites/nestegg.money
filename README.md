@@ -133,8 +133,9 @@ to the server — but it stores nothing and logs no request bodies: each call is
 memory and discarded.
 
 The German set is the exception that carries data: `de-net-salary` computes exact Netto for
-tax years 2023–2026 via the official BMF Programmablaufplan (generated engines under
-`public/lib/finance-math/de/`, verified against all 1,008 published Prüftabellen values),
+tax years 2023–2027 via the official BMF Programmablaufplan (generated engines under
+`public/lib/finance-math/de/`, verified against all 1,008 published Prüftabellen values; 2027 withholds under
+the 2026 plan per the BMF transitional rules until its own is announced),
 with `de-abgeltungsteuer`, `de-kindergeld`, `de-midijob`, and `de-rentenpunkte` sharing the
 same verified statutory table. Everything else stays country-agnostic.
 

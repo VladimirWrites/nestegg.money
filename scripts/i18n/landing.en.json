@@ -35,7 +35,7 @@
   "f6p": "No email, no password, no profile. We never see who you are — just an opaque hash and an encrypted blob. Nothing to harvest, nothing to sell.",
   "mcpKick": "For developers & AI agents",
   "mcpH": "99 finance calculators, as an MCP server",
-  "mcpP": "The same money math powers a free, open <strong>Model Context Protocol</strong> server and JSON API — loans &amp; mortgages, time value of money, investing &amp; risk, bonds, options, retirement, real estate, business, tax, and everyday money. Exact German net-salary math for 2023–2026 is built in, verified against the official BMF test tables. It's a stateless remote service — your inputs are used to compute a result and then discarded, never stored.",
+  "mcpP": "The same money math powers a free, open <strong>Model Context Protocol</strong> server and JSON API — loans &amp; mortgages, time value of money, investing &amp; risk, bonds, options, retirement, real estate, business, tax, and everyday money. Exact German net-salary math for 2023–2027 is built in, verified against the official BMF test tables. It's a stateless remote service — your inputs are used to compute a result and then discarded, never stored.",
   "mcpDocs": "Calculator reference",
   "mcpSource": "Source on GitHub",
   "finalH": "Start your ledger in seconds.",

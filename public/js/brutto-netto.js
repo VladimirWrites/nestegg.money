@@ -109,6 +109,8 @@ function calc() {
     + rows.map(([l, v]) => tr(l, v)).join("")
     + tr(t("bnr.net"), r.net.annual, "bnr-net");
   $("bnrBasis").textContent = r.assumptions.basis;
+  // Years running on a borrowed tariff say so plainly, next to the figure they affect.
+  $("bnrBasis").classList.toggle("is-provisional", !!r.assumptions.provisionalIncomeTax);
   /* The answer, said as an answer and said first. Somebody arrives from a search for a net
      salary calculator wanting one figure, and the figure was the last row of a nine-row
      table, set at the size of the row above it. */

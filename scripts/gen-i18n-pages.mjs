@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DE_PAP_YEARS } from "../public/lib/finance-math/de/net.js";
+import { DE_SALARY_YEARS } from "../public/lib/finance-math/de/net.js";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const tpl = (name) => fs.readFileSync(path.join(ROOT, "scripts/templates", name), "utf8");
@@ -18,10 +18,11 @@ const PAGES = [
   { template: "bnr.template.html", dict: "bnr.en.json", out: "public/en/german-net-salary-calculator.html" },
 ];
 
-// The calculator may only offer tax years that have an exact PAP engine, so the <option> list
-// is rendered from DE_PAP_YEARS rather than written out in the template. Newest year selected.
-const YEAR_OPTIONS = DE_PAP_YEARS
-  .map((y, i) => `<option${i === DE_PAP_YEARS.length - 1 ? " selected" : ""}>${y}</option>`)
+// The calculator may only offer tax years it can actually compute — a year's own PAP engine, or
+// the tariff the BMF assigned it for a transition — so the <option> list is rendered from
+// DE_SALARY_YEARS rather than written out in the template. Newest year selected.
+const YEAR_OPTIONS = DE_SALARY_YEARS
+  .map((y, i) => `<option${i === DE_SALARY_YEARS.length - 1 ? " selected" : ""}>${y}</option>`)
   .join("");
 
 export function renderPage(template, d) {
