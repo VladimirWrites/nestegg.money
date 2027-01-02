@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{var t=localStorage.getItem("nw_theme");if(t==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
-<title>German net salary calculator 2023–2026 — exact & private | nestegg</title>
-<meta name="description" content="Free German gross-to-net salary calculator for 2023, 2024, 2025 and 2026. Exact per the official BMF payroll algorithm — to the euro, verified against all 1,008 official test-table values. Runs entirely in your browser: your salary never leaves your device.">
+<title>German net salary calculator 2023–2027 — exact & private | nestegg</title>
+<meta name="description" content="Free German gross-to-net salary calculator for 2023, 2024, 2025, 2026 and 2027. Exact per the official BMF payroll algorithm — to the euro, verified against all 1,008 official test-table values. Runs entirely in your browser: your salary never leaves your device.">
 <link rel="canonical" href="https://nestegg.money/en/german-net-salary-calculator">
 <link rel="alternate" hreflang="de" href="https://nestegg.money/brutto-netto-rechner">
 <link rel="alternate" hreflang="en" href="https://nestegg.money/en/german-net-salary-calculator">
@@ -55,6 +55,11 @@
 .bnr-hero .v{display:block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(34px,8vw,46px);font-weight:700;line-height:1.05;color:var(--signal-lg);letter-spacing:-.01em}
 .bnr-hero .s{font-size:14px;color:var(--text);margin-top:6px;max-width:48ch}
 .bnr-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+/* A year the BMF has put on transitional rules produces a figure that is correct to
+   withhold today and will be corrected later. That is not footnote material when it is
+   the year the page opens on, so the note steps up to body size and takes the signal
+   colour and a rule down its side. */
+.bnr-note.is-provisional{font-size:14px;color:var(--text);border-left:3px solid var(--signal);padding:8px 0 8px 12px;margin:14px 0 0;max-width:64ch}
 .bnr-sec{margin:44px 0 0}
 .bnr-sec h2{font-size:17px;margin:0 0 10px}
 /* Three paragraphs ran together: base.css zeroes p margins and nothing here put them back,
@@ -86,14 +91,14 @@
   <div class="bnr-head">
     <div>
       <h1 style="margin:0 0 6px">German net salary calculator</h1>
-      <p class="lp-sub" style="margin:0">Exact per the Federal Ministry of Finance's official payroll algorithm — to the euro, for tax years 2023 to 2026. Your salary never leaves your browser.</p>
+      <p class="lp-sub" style="margin:0">Exact per the Federal Ministry of Finance's official payroll algorithm — to the euro, for tax years 2023 to 2027. Your salary never leaves your browser.</p>
     </div>
   </div>
 
   <form class="bnr-form" id="bnrForm">
     <label><span>Tax year</span>
       <select id="fYear">
-        <option>2023</option><option>2024</option><option>2025</option><option selected>2026</option>
+        <option>2023</option><option>2024</option><option>2025</option><option>2026</option><option selected>2027</option>
       </select>
     </label>
     <label><span id="grossLabel">Gross salary</span>
@@ -161,7 +166,7 @@
 
   <section class="bnr-sec">
     <h2>How is this calculated?</h2>
-    <p>Income tax and the solidarity surcharge follow the Federal Ministry of Finance's official Programmablaufplan (PAP) for the selected year — the same algorithm professional payroll software uses. 2024 applies the retroactive December tariff, 2023 the from-July PAP. The engine is tested against all 1,008 official test-table values and matches to the euro.</p>
+    <p>Income tax and the solidarity surcharge follow the Federal Ministry of Finance's official Programmablaufplan (PAP) for the selected year — the same algorithm professional payroll software uses. 2024 applies the retroactive December tariff, 2023 the from-July PAP. The engine is tested against all 1,008 official test-table values and matches to the euro. For 2027 the Federal Ministry of Finance has not yet announced a Programmablaufplan: its letter of 4 December 2026 keeps the 2026 tariff in force for withholding, and the deduction is corrected under §41c EStG once the 2027 plan appears. Social insurance already uses 2027's own ceilings and rates.</p>
     <p>Social insurance applies the selected year's contribution ceilings, rates and average health surcharge, including the care-insurance child discounts and the Saxony rule. Enter your own Krankenkasse's surcharge for cent-exact results.</p>
     <p>Everything runs in your browser: your salary is never sent to a server, stored, or analyzed. The source is open (Apache-2.0), and the same engine is available as an MCP server and JSON API for AI agents.</p>
   </section>
@@ -187,7 +192,7 @@
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Web",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-  "description": "Exact German gross-to-net salary calculator for tax years 2023–2026 per the official BMF payroll algorithm. Runs entirely in the browser."
+  "description": "Exact German gross-to-net salary calculator for tax years 2023–2027 per the official BMF payroll algorithm. Runs entirely in the browser."
 }
 </script>
 <script type="module" src="/js/brutto-netto.js"></script>

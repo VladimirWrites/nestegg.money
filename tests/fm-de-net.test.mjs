@@ -3,7 +3,7 @@
 // engines themselves are golden-tested against the BMF Prüftabellen in fm-de-lohnsteuer.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deNetSalary, DE_PAP_YEARS } from "../public/lib/finance-math/de/net.js";
+import { deNetSalary, DE_PAP_YEARS, DE_SALARY_YEARS } from "../public/lib/finance-math/de/net.js";
 import { DE_YEARS } from "../public/lib/finance-math/de/statutory.js";
 
 test("unsupported years throw a helpful error naming every supported one", () => {
@@ -19,17 +19,43 @@ test("unsupported years throw a helpful error naming every supported one", () =>
   assert.equal(DE_YEARS[0], 2023, "2023 is the first year the PAP engines cover");
 });
 
-// The two year lists are fixed by different bodies at different times (see net.js), so they can
-// drift apart. Every PAP year needs statutory figures to run at all; a statutory year without a
-// PAP is allowed, but only with the explicit error — never a TypeError from `new undefined()`.
-test("every PAP year has statutory data, and a statutory-only year errors cleanly", () => {
+// The year lists are fixed by different bodies at different times (see net.js), so they drift.
+// Every PAP year needs statutory figures to run at all. A year with figures but no tariff of its
+// own must either have been assigned one by the BMF, or say so — never a TypeError from
+// `new undefined()`.
+test("every PAP year has statutory data, and a year without a tariff errors cleanly", () => {
   for (const y of DE_PAP_YEARS) assert.ok(DE_YEARS.includes(y), `PAP ${y} has no statutory data`);
-  assert.deepEqual(DE_PAP_YEARS, DE_YEARS, "if this fails on purpose, the next assertion is the contract");
+  for (const y of DE_SALARY_YEARS) assert.ok(DE_YEARS.includes(y), `salary year ${y} has no statutory data`);
 
-  const statutoryOnly = DE_YEARS.filter((y) => !DE_PAP_YEARS.includes(y));
-  for (const y of statutoryOnly) {
-    assert.throws(() => deNetSalary({ year: y, grossAnnual: 50000 }), /Programmablaufplan is not/);
+  for (const y of DE_YEARS.filter((y) => !DE_SALARY_YEARS.includes(y))) {
+    assert.throws(() => deNetSalary({ year: y, grossAnnual: 50000 }), /no transitional tariff/);
   }
+  // Anything we do advertise must actually compute.
+  for (const y of DE_SALARY_YEARS) {
+    assert.ok(deNetSalary({ year: y, grossAnnual: 50000 }).net.annual > 0, `${y} does not compute`);
+  }
+});
+
+// 2027 began without its own Programmablaufplan: the BMF-Schreiben of 2026-12-04 keeps the 2026
+// tariff in force until the 2027 plans appear, while social insurance moves to 2027's own
+// figures. Both halves of that have to be true, and the result has to admit it is provisional.
+test("2027 borrows the 2026 tariff but uses 2027's own ceilings", () => {
+  const a = deNetSalary({ year: 2026, grossAnnual: 60000, taxClass: 1 });
+  const b = deNetSalary({ year: 2027, grossAnnual: 60000, taxClass: 1 });
+  assert.equal(b.incomeTax, a.incomeTax, "2027 must withhold the 2026 tariff");
+  assert.equal(b.soli, a.soli);
+
+  // Above 2026's ceilings the social figures must part company.
+  const hi26 = deNetSalary({ year: 2026, grossAnnual: 105000, taxClass: 1 });
+  const hi27 = deNetSalary({ year: 2027, grossAnnual: 105000, taxClass: 1 });
+  assert.equal(hi26.contributions.ceilingsApplied.kvBase, 69750);
+  assert.equal(hi27.contributions.ceilingsApplied.kvBase, 76500);   // SVRechGrV 2027
+  assert.ok(hi27.contributions.total > hi26.contributions.total);
+
+  assert.equal(b.assumptions.provisionalIncomeTax, true);
+  assert.equal(a.assumptions.provisionalIncomeTax, false);
+  assert.match(b.assumptions.basis, /2026-12-04/);
+  assert.match(b.assumptions.basis, /41c/);
 });
 
 test("2026 Steuerklasse I, 60k: full breakdown", () => {

@@ -26,12 +26,12 @@ import {
 } from "../public/lib/finance-math.js";
 // Direct imports (not via the barrel): the browser also loads the barrel, and the German
 // statutory modules (generated PAP engines + dated tables) are worker-only weight.
-import { deNetSalary, DE_PAP_YEARS } from "../public/lib/finance-math/de/net.js";
+import { deNetSalary, DE_PAP_YEARS, DE_SALARY_YEARS } from "../public/lib/finance-math/de/net.js";
 import { deAbgeltungsteuer } from "../public/lib/finance-math/de/abgeltungsteuer.js";
 import { deKindergeld } from "../public/lib/finance-math/de/kindergeld.js";
 import { deMidijob } from "../public/lib/finance-math/de/midijob.js";
 import { deRentenpunkte } from "../public/lib/finance-math/de/rentenpunkte.js";
-import { DE_YEARS } from "../public/lib/finance-math/de/statutory.js";
+import { DE_YEARS, DE_STATUTORY } from "../public/lib/finance-math/de/statutory.js";
 
 // The supported tax years are written into the tool descriptions and schemas from the arrays
 // themselves, so adding a year never leaves a stale "2023-2026" behind. A dash range is only
@@ -42,10 +42,18 @@ const yearSpan = (ys) =>
     : ys.join(", ");
 const yearChoice = (ys) =>
   ys.length < 2 ? String(ys[0]) : `${ys.slice(0, -1).join(", ")} or ${ys[ys.length - 1]}`;
-// de-net-salary needs a PAP engine; the other German tools only need the statutory table.
-export const DE_PAP_SPAN = yearSpan(DE_PAP_YEARS);
-const PAP_SPAN = DE_PAP_SPAN, PAP_CHOICE = yearChoice(DE_PAP_YEARS);
+// Each German tool advertises the years IT can actually answer, which are not the same set:
+// de-net-salary needs a tariff (its own PAP, or one the BMF has assigned for a transitional
+// year), while the others each need one particular statutory figure that is published on its
+// own schedule. Advertising a year a tool would refuse is how a "supported years" line starts
+// lying, so each list is derived rather than written out.
+const yearsWith = (key) => DE_YEARS.filter((y) => DE_STATUTORY[y][key] != null);
+export const DE_PAP_SPAN = yearSpan(DE_SALARY_YEARS);
+const PAP_SPAN = DE_PAP_SPAN, PAP_CHOICE = yearChoice(DE_SALARY_YEARS);
 const STAT_SPAN = yearSpan(DE_YEARS), STAT_CHOICE = yearChoice(DE_YEARS);
+const KG_SPAN = yearSpan(yearsWith("kindergeldMonthly")), KG_CHOICE = yearChoice(yearsWith("kindergeldMonthly"));
+const MJ_SPAN = yearSpan(yearsWith("midijobFaktorF")), MJ_CHOICE = yearChoice(yearsWith("midijobFaktorF"));
+const RP_SPAN = yearSpan(yearsWith("rentenwertFromJul")), RP_CHOICE = yearChoice(yearsWith("rentenwertFromJul"));
 
 // Bump when a calculator's formula or output shape changes, so results are reproducible/citeable.
 export const CALC_VERSION = "1.5.3";
@@ -335,7 +343,7 @@ export const CALCULATORS = {
   "de-net-salary": {
     description: `Exact German net (Netto) salary from annual gross (Brutto) for tax years ${PAP_SPAN}. Income tax and Soli follow the official BMF Programmablaufplan for the year (to the euro; 2024 uses the retroactive December tariff), church tax comes from the PAP's Kirchensteuer base, and employee social insurance uses that year's ceilings and rates (KV Zusatzbeitrag defaults to the year's average). Earlier years are rejected - use de-gross-to-net with self-supplied figures instead.`,
     inputSchema: obj({
-      year: num(`Tax year: ${PAP_CHOICE}.`),
+      year: num(`Tax year: ${PAP_CHOICE}. A year without its own Programmablaufplan uses the tariff the BMF assigned it for the transition; the result marks it provisionalIncomeTax.`),
       grossAnnual: num("Annual gross salary (Brutto) in EUR."),
       taxClass: num("Steuerklasse 1-6 (default 1)."),
       children: num("Kinderfreibetrag counter (ZKF), halves allowed (default 0). Also drives the care-insurance child discounts."),
@@ -361,17 +369,17 @@ export const CALCULATORS = {
     run: (a) => deAbgeltungsteuer(a),
   },
   "de-kindergeld": {
-    description: `German child benefit (Kindergeld) for ${STAT_SPAN}: the year's flat monthly amount per child (uniform since 2023), as monthly and annual totals.`,
+    description: `German child benefit (Kindergeld) for ${KG_SPAN}: the year's flat monthly amount per child (uniform since 2023), as monthly and annual totals.`,
     inputSchema: obj({
-      year: num(`Year: ${STAT_CHOICE}.`),
+      year: num(`Year: ${KG_CHOICE}.`),
       children: num("Number of children (default 1)."),
     }, ["year"]),
     run: (a) => deKindergeld(a),
   },
   "de-midijob": {
-    description: `German Midijob / Uebergangsbereich (paragraph 20 Abs. 2a SGB IV) for ${STAT_SPAN}: classifies a monthly pay as Minijob / Midijob / regular against the year's thresholds and, inside the Midijob band, computes the reduced contribution bases (Faktor F from the year's rates) and the employee vs employer social-insurance split.`,
+    description: `German Midijob / Uebergangsbereich (paragraph 20 Abs. 2a SGB IV) for ${MJ_SPAN}: classifies a monthly pay as Minijob / Midijob / regular against the year's thresholds and, inside the Midijob band, computes the reduced contribution bases (Faktor F from the year's rates) and the employee vs employer social-insurance split.`,
     inputSchema: obj({
-      year: num(`Year: ${STAT_CHOICE}.`),
+      year: num(`Year: ${MJ_CHOICE}.`),
       monthlyPay: num("Gross monthly pay in EUR."),
       children: num("Children, for the care-insurance rate (default 0)."),
       childrenUnder25: num("Optional. Children under 25 for the care discounts, when different."),
@@ -382,9 +390,9 @@ export const CALCULATORS = {
     run: (a) => deMidijob(a),
   },
   "de-rentenpunkte": {
-    description: `German pension points (Entgeltpunkte, paragraph 63 SGB VI) for ${STAT_SPAN}: points earned from an annual gross via the year's Durchschnittsentgelt (capped at the contribution ceiling), the aktueller Rentenwert for both halves of the year, and optionally the gross monthly state pension for a total point count.`,
+    description: `German pension points (Entgeltpunkte, paragraph 63 SGB VI) for ${RP_SPAN}: points earned from an annual gross via the year's Durchschnittsentgelt (capped at the contribution ceiling), the aktueller Rentenwert for both halves of the year, and optionally the gross monthly state pension for a total point count.`,
     inputSchema: obj({
-      year: num(`Year: ${STAT_CHOICE}.`),
+      year: num(`Year: ${RP_CHOICE}.`),
       grossAnnual: num("Annual insured gross salary in EUR."),
       bundesland: str("Optional. State code - East states use the East ceiling before 2025."),
       totalPoints: num("Optional. Accumulated points, to project the gross monthly pension at today's Rentenwert."),

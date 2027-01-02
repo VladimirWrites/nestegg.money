@@ -515,13 +515,13 @@ Outputs:
 
 ## de-net-salary
 
-Exact German net (Netto) salary from annual gross (Brutto) for tax years 2023-2026. Income tax and Soli follow the official BMF Programmablaufplan for the year (to the euro; 2024 uses the retroactive December tariff), church tax comes from the PAP's Kirchensteuer base, and employee social insurance uses that year's ceilings and rates (KV Zusatzbeitrag defaults to the year's average). Earlier years are rejected - use de-gross-to-net with self-supplied figures instead.
+Exact German net (Netto) salary from annual gross (Brutto) for tax years 2023-2027. Income tax and Soli follow the official BMF Programmablaufplan for the year (to the euro; 2024 uses the retroactive December tariff), church tax comes from the PAP's Kirchensteuer base, and employee social insurance uses that year's ceilings and rates (KV Zusatzbeitrag defaults to the year's average). Earlier years are rejected - use de-gross-to-net with self-supplied figures instead.
 
 **Endpoint:** `POST /api/calc/de-net-salary` · **MCP tool:** `de-net-salary`
 
 Inputs:
 
-- `year` *(required)* — number: Tax year: 2023, 2024, 2025 or 2026.
+- `year` *(required)* — number: Tax year: 2023, 2024, 2025, 2026 or 2027. A year without its own Programmablaufplan uses the tariff the BMF assigned it for the transition; the result marks it provisionalIncomeTax.
 - `grossAnnual` *(required)* — number: Annual gross salary (Brutto) in EUR.
 - `taxClass` — number: Steuerklasse 1-6 (default 1).
 - `children` — number: Kinderfreibetrag counter (ZKF), halves allowed (default 0). Also drives the care-insurance child discounts.
@@ -548,13 +548,13 @@ Outputs:
 
 ## de-abgeltungsteuer
 
-German flat tax on capital income (Abgeltungsteuer, §32d EStG) for tax years 2023-2026 with the year's Sparerpauschbetrag built in. 25% above the allowance, Soli 5.5% on top (no Freigrenze for capital income), and with church tax the statutory reduced rate (e.g. 24.45% at 9%) plus the church tax itself.
+German flat tax on capital income (Abgeltungsteuer, §32d EStG) for tax years 2023-2027 with the year's Sparerpauschbetrag built in. 25% above the allowance, Soli 5.5% on top (no Freigrenze for capital income), and with church tax the statutory reduced rate (e.g. 24.45% at 9%) plus the church tax itself.
 
 **Endpoint:** `POST /api/calc/de-abgeltungsteuer` · **MCP tool:** `de-abgeltungsteuer`
 
 Inputs:
 
-- `year` *(required)* — number: Tax year: 2023, 2024, 2025 or 2026.
+- `year` *(required)* — number: Tax year: 2023, 2024, 2025, 2026 or 2027.
 - `capitalIncome` *(required)* — number: Annual capital income (interest, dividends, realized gains) in EUR.
 - `joint` — boolean: true for jointly assessed couples (doubles the Sparerpauschbetrag).
 - `churchTaxPct` — number: Church tax rate: 8, 9, or 0 for none (default 0).

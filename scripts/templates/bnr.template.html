@@ -53,6 +53,11 @@
 .bnr-hero .v{display:block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(34px,8vw,46px);font-weight:700;line-height:1.05;color:var(--signal-lg);letter-spacing:-.01em}
 .bnr-hero .s{font-size:14px;color:var(--text);margin-top:6px;max-width:48ch}
 .bnr-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+/* A year the BMF has put on transitional rules produces a figure that is correct to
+   withhold today and will be corrected later. That is not footnote material when it is
+   the year the page opens on, so the note steps up to body size and takes the signal
+   colour and a rule down its side. */
+.bnr-note.is-provisional{font-size:14px;color:var(--text);border-left:3px solid var(--signal);padding:8px 0 8px 12px;margin:14px 0 0;max-width:64ch}
 .bnr-sec{margin:44px 0 0}
 .bnr-sec h2{font-size:17px;margin:0 0 10px}
 /* Three paragraphs ran together: base.css zeroes p margins and nothing here put them back,
