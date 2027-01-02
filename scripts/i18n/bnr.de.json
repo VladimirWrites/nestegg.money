@@ -48,6 +48,8 @@
   "termsHref": "/de/terms.html",
   "footPrivacy": "Datenschutz",
   "footTerms": "AGB",
+  "footImpressum": "Impressum",
+  "impressumHref": "/de/impressum.html",
   "footSource": "Quellcode",
   "lNetMode": "Betrag ist Wunsch-Netto"
 }

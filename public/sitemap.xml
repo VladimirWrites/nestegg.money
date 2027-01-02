@@ -64,4 +64,20 @@
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
+  <url>
+    <loc>https://nestegg.money/impressum.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nestegg.money/impressum.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://nestegg.money/de/impressum.html"/>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nestegg.money/de/impressum.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nestegg.money/impressum.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://nestegg.money/de/impressum.html"/>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>

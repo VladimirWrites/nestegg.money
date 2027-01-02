@@ -48,6 +48,8 @@
   "termsHref": "/terms.html",
   "footPrivacy": "Privacy",
   "footTerms": "Terms",
+  "footImpressum": "Legal notice",
+  "impressumHref": "/impressum.html",
   "footSource": "Source",
   "lNetMode": "Amount is target net"
 }

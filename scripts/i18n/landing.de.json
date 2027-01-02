@@ -44,6 +44,8 @@
   "footTag": "© nestegg · Ihr Vermögen, privat",
   "footPrivacy": "Datenschutz",
   "footTerms": "AGB",
+  "footImpressum": "Impressum",
+  "impressumHref": "/de/impressum.html",
   "footSource": "Quellcode auf GitHub",
   "langLinkHref": "/",
   "langLinkLabel": "English",

@@ -652,6 +652,7 @@ export default {
     blurb: "Your data is encrypted in your browser with a key derived from your account number, and the server stores only ciphertext — it never sees your figures. It can still see the size of your encrypted data, when you sync, and your IP address. Each year holds its own asset rows, each in its own currency, shown in your chosen display currency — past years at that year's year-end ECB rates, the current year live. There is no recovery if you lose your account number — Export JSON is your backup.",
     privacy: "Privacy Policy",
     terms: "Terms & Conditions",
+    impressum: "Legal notice",
     source: "Source",
     coffee: "Buy me a coffee ☕",
   },

@@ -654,6 +654,7 @@ export default {
     blurb: "Ihre Daten werden in Ihrem Browser mit einem aus Ihrer Kontonummer abgeleiteten Schlüssel verschlüsselt, und der Server speichert nur Geheimtext — er sieht Ihre Zahlen nie. Er kann aber die Größe Ihrer verschlüsselten Daten, den Zeitpunkt Ihrer Synchronisierungen und Ihre IP-Adresse sehen. Jedes Jahr hat eigene Anlagezeilen, jede in ihrer eigenen Währung, angezeigt in Ihrer gewählten Anzeigewährung — vergangene Jahre zu den EZB-Jahresendkursen des jeweiligen Jahres, das aktuelle Jahr live. Es gibt keine Wiederherstellung, wenn Sie Ihre Kontonummer verlieren — der JSON-Export ist Ihr Backup.",
     privacy: "Datenschutz",
     terms: "AGB",
+    impressum: "Impressum",
     source: "Quellcode",
     coffee: "Spendieren Sie mir einen Kaffee ☕",
   },
